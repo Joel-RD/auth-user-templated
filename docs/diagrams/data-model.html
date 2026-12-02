@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo de datos · auth-user</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f5f5f5;
+      --color-ink:    #2d3142;
+      --color-muted:  #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1360px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    .note {
+      margin-top: 1rem;
+      max-width: 70ch;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.7;
+      color: var(--color-muted);
+    }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Diseño de datos · auth-user</p>
+    <h1>Entidades y cardinalidades</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="data-model-title data-model-desc">
+        <title id="data-model-title">Modelo de datos del scaffold de autenticación</title>
+        <desc id="data-model-desc">Modelo entidad-relación con User como raíz y sus tokens de refresh, verificación de email, retos 2FA, códigos de respaldo y audit log, más el bucket de rate limiting compartido.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Relaciones (antes que las cajas) -->
+        <line x1="320" y1="260" x2="400" y2="260" stroke="#4f5d75" stroke-width="1"/>
+        <line x1="320" y1="352" x2="400" y2="352" stroke="#4f5d75" stroke-width="1"/>
+        <path d="M 320,420 H 352 Q 360,420 360,412 V 308 Q 360,300 368,300 H 760"
+              fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <path d="M 200,240 V 64 Q 200,56 208,56 H 872 Q 880,56 880,64 V 96"
+              fill="none" stroke="#4f5d75" stroke-width="1"/>
+        <path d="M 280,444 V 512 Q 280,520 288,520 H 760"
+              fill="none" stroke="#4f5d75" stroke-width="1"/>
+
+        <!-- Cardinalidades -->
+        <rect x="326" y="242" width="12" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="332" y="252" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">1</text>
+        <rect x="378" y="242" width="16" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="386" y="252" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">N</text>
+
+        <rect x="326" y="334" width="12" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="332" y="344" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">1</text>
+        <rect x="378" y="334" width="16" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="386" y="344" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">N</text>
+
+        <rect x="326" y="402" width="12" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="332" y="412" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">1</text>
+        <rect x="738" y="282" width="16" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="746" y="292" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">N</text>
+
+        <rect x="212" y="38" width="12" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="218" y="48" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">1</text>
+        <rect x="892" y="64" width="16" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="900" y="74" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">N</text>
+
+        <rect x="290" y="456" width="12" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="296" y="466" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">1</text>
+        <rect x="736" y="502" width="16" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="744" y="512" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">N</text>
+
+        <!-- User (raíz) -->
+        <rect x="80" y="240" width="240" height="204" rx="6" fill="rgba(191,69,32,0.04)" stroke="#bf4520" stroke-width="1"/>
+        <rect x="80" y="240" width="240" height="48" rx="6" fill="rgba(191,69,32,0.10)" stroke="none"/>
+        <rect x="80" y="280" width="240" height="8" fill="rgba(191,69,32,0.10)"/>
+        <line x1="80" y1="288" x2="320" y2="288" stroke="rgba(191,69,32,0.40)" stroke-width="1"/>
+        <text x="96" y="256" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ENTITY · AGGREGATE</text>
+        <text x="96" y="276" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">User</text>
+        <text x="96" y="308" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace"># id</text>
+        <text x="304" y="308" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">cuid</text>
+        <text x="96" y="328" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">email</text>
+        <text x="304" y="328" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">unique · lower</text>
+        <text x="96" y="348" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">status</text>
+        <text x="304" y="348" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">enum</text>
+        <text x="96" y="368" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">twoFactorEnabled</text>
+        <text x="304" y="368" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">boolean</text>
+        <text x="96" y="388" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">failedAttempts</text>
+        <text x="304" y="388" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">int</text>
+        <text x="96" y="408" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">lockedUntil</text>
+        <text x="304" y="408" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">timestamp?</text>
+        <text x="96" y="428" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">createdAt</text>
+        <text x="304" y="428" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">timestamp</text>
+
+        <!-- RefreshToken -->
+        <rect x="400" y="96" width="240" height="184" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="400" y="96" width="240" height="48" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+        <rect x="400" y="136" width="240" height="8" fill="rgba(45,49,66,0.04)"/>
+        <line x1="400" y1="144" x2="640" y2="144" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+        <text x="416" y="112" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ENTITY</text>
+        <text x="416" y="132" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">RefreshToken</text>
+        <text x="416" y="164" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace"># id</text>
+        <text x="624" y="164" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">cuid</text>
+        <text x="416" y="184" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">→ userId</text>
+        <text x="624" y="184" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">fk</text>
+        <text x="416" y="204" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">familyId</text>
+        <text x="624" y="204" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">index</text>
+        <text x="416" y="224" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">tokenHash</text>
+        <text x="624" y="224" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">unique</text>
+        <text x="416" y="244" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">expiresAt</text>
+        <text x="624" y="244" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">timestamp</text>
+        <text x="416" y="264" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">revokedAt</text>
+        <text x="624" y="264" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">timestamp?</text>
+
+        <!-- EmailToken -->
+        <rect x="400" y="320" width="240" height="164" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="400" y="320" width="240" height="48" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+        <rect x="400" y="360" width="240" height="8" fill="rgba(45,49,66,0.04)"/>
+        <line x1="400" y1="368" x2="640" y2="368" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+        <text x="416" y="336" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ENTITY</text>
+        <text x="416" y="356" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">EmailToken</text>
+        <text x="416" y="388" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace"># id</text>
+        <text x="624" y="388" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">cuid</text>
+        <text x="416" y="408" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">→ userId</text>
+        <text x="624" y="408" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">fk</text>
+        <text x="416" y="428" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">type</text>
+        <text x="624" y="428" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">enum</text>
+        <text x="416" y="448" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">tokenHash</text>
+        <text x="624" y="448" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">unique</text>
+        <text x="416" y="468" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">expiresAt</text>
+        <text x="624" y="468" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">24h / 30m</text>
+
+        <!-- TwoFactorChallenge -->
+        <rect x="760" y="240" width="240" height="144" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="760" y="240" width="240" height="48" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+        <rect x="760" y="280" width="240" height="8" fill="rgba(45,49,66,0.04)"/>
+        <line x1="760" y1="288" x2="1000" y2="288" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+        <text x="776" y="256" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ENTITY</text>
+        <text x="776" y="276" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">TwoFactorChallenge</text>
+        <text x="776" y="308" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace"># id</text>
+        <text x="984" y="308" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">cuid</text>
+        <text x="776" y="328" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">tokenHash</text>
+        <text x="984" y="328" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">unique</text>
+        <text x="776" y="348" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">expiresAt</text>
+        <text x="984" y="348" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">5 min</text>
+        <text x="776" y="368" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">attempts</text>
+        <text x="984" y="368" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">int</text>
+
+        <!-- RecoveryCode -->
+        <rect x="760" y="96" width="240" height="124" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="760" y="96" width="240" height="48" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+        <rect x="760" y="136" width="240" height="8" fill="rgba(45,49,66,0.04)"/>
+        <line x1="760" y1="144" x2="1000" y2="144" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+        <text x="776" y="112" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ENTITY</text>
+        <text x="776" y="132" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">RecoveryCode</text>
+        <text x="776" y="164" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace"># id</text>
+        <text x="984" y="164" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">cuid</text>
+        <text x="776" y="184" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">codeHash</text>
+        <text x="984" y="184" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">unique · hmac</text>
+        <text x="776" y="204" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">usedAt</text>
+        <text x="984" y="204" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">timestamp?</text>
+
+        <!-- AuditLog -->
+        <rect x="760" y="440" width="240" height="144" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="760" y="440" width="240" height="48" rx="6" fill="rgba(45,49,66,0.04)" stroke="none"/>
+        <rect x="760" y="480" width="240" height="8" fill="rgba(45,49,66,0.04)"/>
+        <line x1="760" y1="488" x2="1000" y2="488" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+        <text x="776" y="456" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">ENTITY</text>
+        <text x="776" y="476" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">AuditLog</text>
+        <text x="776" y="508" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace"># id</text>
+        <text x="984" y="508" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">cuid</text>
+        <text x="776" y="528" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">event</text>
+        <text x="984" y="528" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">index</text>
+        <text x="776" y="548" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">userId?</text>
+        <text x="984" y="548" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">fk · null</text>
+        <text x="776" y="568" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">createdAt</text>
+        <text x="984" y="568" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">timestamp</text>
+
+        <!-- RateLimitBucket (store compartido, sin FK a User) -->
+        <rect x="1040" y="440" width="160" height="144" rx="6" fill="#f5f5f5"/>
+        <rect x="1040" y="440" width="160" height="144" rx="6" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="1040" y="440" width="160" height="48" rx="6" fill="rgba(45,49,66,0.06)" stroke="none"/>
+        <rect x="1040" y="480" width="160" height="8" fill="rgba(45,49,66,0.06)"/>
+        <line x1="1040" y1="488" x2="1200" y2="488" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+        <text x="1056" y="456" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">SHARED</text>
+        <text x="1056" y="476" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">RateLimitBucket</text>
+        <text x="1056" y="508" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace"># key</text>
+        <text x="1184" y="508" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">unique</text>
+        <text x="1056" y="528" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">windowStart</text>
+        <text x="1184" y="528" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">timestamp</text>
+        <text x="1056" y="548" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">count</text>
+        <text x="1184" y="548" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">int</text>
+        <text x="1056" y="568" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace">updatedAt</text>
+        <text x="1184" y="568" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end">timestamp</text>
+
+        <!-- Leyenda -->
+        <line x1="40" y1="660" x2="1240" y2="660" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="40" y="676" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="40" y="686" width="14" height="10" rx="2" fill="rgba(191,69,32,0.04)" stroke="#bf4520" stroke-width="1"/>
+        <text x="60" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Raíz del agregado</text>
+
+        <rect x="220" y="686" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="240" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Entidad</text>
+
+        <rect x="344" y="686" width="14" height="10" rx="2" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <text x="364" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Store compartido</text>
+
+        <text x="520" y="695" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" font-weight="600">#</text>
+        <text x="536" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Primary key</text>
+
+        <text x="632" y="695" fill="#2d3142" font-size="10" font-family="'Geist Mono', monospace" font-weight="600">→</text>
+        <text x="648" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Foreign key</text>
+
+        <text x="744" y="695" fill="#4f5d75" font-size="10" font-family="'Geist Mono', monospace" font-weight="600">1 / N</text>
+        <text x="788" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Cardinalidad</text>
+      </svg>
+    </div>
+
+    <p class="note">El esquema Prisma añade índices por userId y familyId, normaliza el email a minúsculas y guarda solo hashes de tokens. RateLimitBucket no tiene FK: su clave es el sujeto limitado (IP, cuenta o challenge).</p>
+  </div>
+</body>
+</html>

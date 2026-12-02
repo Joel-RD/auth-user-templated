@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ciclo de vida del usuario · auth-user</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f5f5f5;
+      --color-ink:    #2d3142;
+      --color-muted:  #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1360px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    .note {
+      margin-top: 1rem;
+      max-width: 70ch;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.7;
+      color: var(--color-muted);
+    }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Estados · auth-user</p>
+    <h1>Ciclo de vida de la cuenta</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="user-lifecycle-title user-lifecycle-desc">
+        <title id="user-lifecycle-title">Ciclo de vida de la cuenta</title>
+        <desc id="user-lifecycle-desc">Máquina de estados de la cuenta: nace UNVERIFIED, pasa a ACTIVE al verificar el email, puede bloquearse temporalmente por intentos fallidos y deshabilitarse por un operador.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Transiciones -->
+        <line x1="86" y1="260" x2="140" y2="260" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="360" y1="260" x2="420" y2="260" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="640" y1="260" x2="700" y2="260" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <path d="M 210,220 V 196 Q 210,188 218,188 H 282 Q 290,188 290,196 V 220"
+              fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 490,220 V 196 Q 490,188 498,188 H 562 Q 570,188 570,196 V 220"
+              fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <line x1="530" y1="300" x2="530" y2="400" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M 420,440 H 388 Q 380,440 380,432 V 284 Q 380,276 388,276 H 420"
+              fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <path d="M 810,300 V 348 Q 810,356 802,356 H 672 Q 664,356 664,348 V 284 Q 664,276 656,276 H 640"
+              fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+        <!-- Etiquetas -->
+        <rect x="88" y="242" width="44" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="110" y="251" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">CREATE</text>
+
+        <rect x="370" y="242" width="40" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="390" y="251" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">VERIFY</text>
+
+        <rect x="650" y="242" width="44" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="672" y="251" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">DISABLE</text>
+
+        <rect x="250" y="170" width="88" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="294" y="179" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RESEND · 60S</text>
+
+        <rect x="498" y="170" width="64" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="530" y="179" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">LOGIN OK</text>
+
+        <rect x="542" y="340" width="52" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="568" y="349" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">5 FAILS</text>
+
+        <rect x="392" y="340" width="88" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="436" y="349" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">LOCKOUT ENDS</text>
+
+        <rect x="700" y="338" width="72" height="12" rx="2" fill="#f5f5f5"/>
+        <text x="736" y="347" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">RE-ENABLE</text>
+
+        <!-- Start -->
+        <circle cx="80" cy="260" r="6" fill="#2d3142"/>
+
+        <!-- UNVERIFIED -->
+        <rect x="140" y="220" width="220" height="80" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <rect x="148" y="228" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.40)" stroke-width="0.8"/>
+        <text x="168" y="237" fill="#2d3142" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+        <text x="250" y="266" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">UNVERIFIED</text>
+        <text x="250" y="282" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">email pending</text>
+
+        <!-- ACTIVE (focal) -->
+        <rect x="420" y="220" width="220" height="80" rx="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <rect x="428" y="228" width="40" height="12" rx="2" fill="transparent" stroke="rgba(191,69,32,0.50)" stroke-width="0.8"/>
+        <text x="448" y="237" fill="#bf4520" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+        <text x="530" y="266" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">ACTIVE</text>
+        <text x="530" y="282" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">verified · usable</text>
+
+        <!-- LOCKED -->
+        <rect x="420" y="400" width="220" height="80" rx="8" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+        <rect x="428" y="408" width="40" height="12" rx="2" fill="transparent" stroke="rgba(79,93,117,0.50)" stroke-width="0.8"/>
+        <text x="448" y="417" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+        <text x="530" y="446" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">LOCKED</text>
+        <text x="530" y="462" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">lockedUntil · derived</text>
+
+        <!-- DISABLED -->
+        <rect x="700" y="220" width="220" height="80" rx="8" fill="#f5f5f5"/>
+        <rect x="700" y="220" width="220" height="80" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+        <rect x="708" y="228" width="40" height="12" rx="2" fill="transparent" stroke="rgba(45,49,66,0.22)" stroke-width="0.8"/>
+        <text x="728" y="237" fill="#5a6580" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">STATE</text>
+        <text x="810" y="266" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">DISABLED</text>
+        <text x="810" y="282" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">operator action</text>
+
+        <!-- Anotación -->
+        <text x="80" y="560" fill="#4f5d75" font-size="14" font-family="'Instrument Serif', serif" font-style="italic">2FA es ortogonal al estado: no crea una cuenta nueva.</text>
+
+        <!-- Leyenda -->
+        <line x1="40" y1="660" x2="1240" y2="660" stroke="rgba(45,49,66,0.10)" stroke-width="0.8"/>
+        <text x="40" y="676" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+
+        <rect x="40" y="686" width="14" height="10" rx="2" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1"/>
+        <text x="60" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Estado focal</text>
+
+        <rect x="188" y="686" width="14" height="10" rx="2" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+        <text x="208" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Estado</text>
+
+        <circle cx="300" cy="691" r="6" fill="#2d3142"/>
+        <text x="316" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Inicio</text>
+
+        <line x1="392" y1="692" x2="420" y2="692" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="428" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Transición</text>
+
+        <line x1="552" y1="692" x2="580" y2="692" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <text x="588" y="695" fill="#4f5d75" font-size="8.5" font-family="'Geist', sans-serif">Acción de operador</text>
+      </svg>
+    </div>
+
+    <p class="note">DISABLED no se expone en la API del MVP: es un estado operativo del modelo. LOCKED es una condición derivada de lockedUntil; el bloqueo es temporal (15/30/60 min) y no cambia el valor persistido de status.</p>
+  </div>
+</body>
+</html>
