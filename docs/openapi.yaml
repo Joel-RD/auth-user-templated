@@ -1,0 +1,688 @@
+openapi: 3.0.3
+info:
+  title: auth-user API
+  version: 1.0.0
+  description: |
+    Authentication scaffold with email verification, rotating refresh sessions,
+    password reset and TOTP two-factor authentication. All errors use a stable
+    `code` plus a human-readable `message`.
+servers:
+  - url: http://localhost:3000
+    description: Local development
+tags:
+  - name: Health
+  - name: Auth
+  - name: Two-factor
+  - name: Passwords
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Liveness and database check
+      responses:
+        '200':
+          description: Service and database are available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Database is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account
+      description: |
+        Always returns `202` with a generic message, whether the email is new,
+        already registered or belongs to a disabled account. When email
+        verification is enabled, a 24-hour verification token is sent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '202':
+          description: Generic acceptance message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/verify-email:
+    post:
+      tags: [Auth]
+      summary: Verify an email and start a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyEmailRequest'
+      responses:
+        '200':
+          description: Email verified; access token and refresh cookie issued
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: httpOnly refresh cookie scoped to `/auth`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '400':
+          description: Invalid, expired or already consumed token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/resend-verification:
+    post:
+      tags: [Auth]
+      summary: Resend the verification email
+      description: Generic response. Sends at most one email per account per minute.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        '202':
+          description: Generic acceptance message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Session issued, or a 2FA challenge required
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/SessionResponse'
+                  - $ref: '#/components/schemas/TwoFactorChallengeResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: INVALID_CREDENTIALS
+                message: Invalid email or password
+        '403':
+          description: Email verification is required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: VERIFICATION_REQUIRED
+                message: Email verification is required
+        '423':
+          description: Account temporarily locked after repeated failures
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                code: ACCOUNT_LOCKED
+                message: Account temporarily locked
+                details:
+                  lockedUntil: '2026-12-03T12:15:00.000Z'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate the refresh token
+      description: |
+        Reads the httpOnly refresh cookie, revokes it and issues a new one.
+        Reusing an already rotated token revokes the entire token family.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: New access token; rotated refresh cookie in the response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessTokenResponse'
+        '401':
+          description: Missing, invalid, expired or reused refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current session family
+      security:
+        - cookieAuth: []
+      responses:
+        '204':
+          description: Session revoked and cookie cleared
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Return the authenticated user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/2fa/enroll:
+    post:
+      tags: [Two-factor]
+      summary: Start TOTP enrollment
+      description: Stores an encrypted pending secret; 2FA remains disabled until `/confirm`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Pending TOTP secret and otpauth URI
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [secret, otpauthUri]
+                properties:
+                  secret:
+                    type: string
+                    example: JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP
+                  otpauthUri:
+                    type: string
+                    example: otpauth://totp/auth-user:user@example.com?secret=...&issuer=auth-user
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: 2FA is already enabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/2fa/confirm:
+    post:
+      tags: [Two-factor]
+      summary: Confirm TOTP enrollment
+      description: Enables 2FA and returns ten one-time recovery codes. They are shown only once.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  pattern: '^\d{6}$'
+                  example: '123456'
+      responses:
+        '200':
+          description: 2FA enabled and recovery codes generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryCodes'
+        '400':
+          description: No pending enrollment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid or replayed TOTP code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 2FA is already enabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/2fa/verify:
+    post:
+      tags: [Two-factor]
+      summary: Complete login with a TOTP or recovery code
+      description: |
+        Accepts the short-lived challenge token returned by `/auth/login`.
+        The challenge is single use and cannot be used as an access token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeToken, code]
+              properties:
+                challengeToken:
+                  type: string
+                code:
+                  type: string
+                  example: '123456'
+      responses:
+        '200':
+          description: Session issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '400':
+          description: Invalid or expired challenge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid, replayed or already used code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/2fa/disable:
+    post:
+      tags: [Two-factor]
+      summary: Disable 2FA
+      description: Requires the account password and a valid TOTP or recovery code.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password, code]
+              properties:
+                password:
+                  type: string
+                code:
+                  type: string
+      responses:
+        '204':
+          description: 2FA disabled and recovery codes removed
+        '400':
+          description: 2FA is not enabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid password or code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/2fa/recovery-codes/regenerate:
+    post:
+      tags: [Two-factor]
+      summary: Regenerate recovery codes
+      description: Invalidates the previous set and returns ten new codes once.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password:
+                  type: string
+      responses:
+        '200':
+          description: New recovery codes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryCodes'
+        '400':
+          description: 2FA is not enabled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/password/forgot:
+    post:
+      tags: [Passwords]
+      summary: Request a password reset
+      description: Always returns `202`; sends a 30-minute reset token when the account exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+      responses:
+        '202':
+          description: Generic acceptance message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/password/reset:
+    post:
+      tags: [Passwords]
+      summary: Reset a password with an emailed token
+      description: Revokes all refresh sessions but keeps 2FA enabled.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, newPassword]
+              properties:
+                token:
+                  type: string
+                newPassword:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+      responses:
+        '204':
+          description: Password updated and sessions revoked
+        '400':
+          description: Invalid, expired or already consumed token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/password/change:
+    post:
+      tags: [Passwords]
+      summary: Change the password of the authenticated user
+      description: Revokes every refresh session, including the current one.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword:
+                  type: string
+                newPassword:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+      responses:
+        '204':
+          description: Password updated and sessions revoked
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          description: Current password is incorrect
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+
+  responses:
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: VALIDATION_ERROR
+            message: Request validation failed
+            details:
+              - path: password
+                message: Password must be at least 12 characters
+                code: too_small
+    Unauthorized:
+      description: Missing or invalid access token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: UNAUTHORIZED
+            message: Authentication required
+    RateLimited:
+      description: Too many requests; see the Retry-After header
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait before retrying
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: RATE_LIMITED
+            message: Too many requests. Try again later.
+            details:
+              retryAfterSeconds: 42
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+    VerifyEmailRequest:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    EmailRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    Message:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+    AccessTokenResponse:
+      type: object
+      required: [accessToken]
+      properties:
+        accessToken:
+          type: string
+    SessionResponse:
+      type: object
+      required: [accessToken, user]
+      properties:
+        accessToken:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+    TwoFactorChallengeResponse:
+      type: object
+      required: [requires2fa, challengeToken]
+      properties:
+        requires2fa:
+          type: boolean
+          enum: [true]
+        challengeToken:
+          type: string
+    User:
+      type: object
+      required: [id, email, emailVerifiedAt, twoFactorEnabled, createdAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        emailVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        twoFactorEnabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    RecoveryCodes:
+      type: object
+      required: [recoveryCodes]
+      properties:
+        recoveryCodes:
+          type: array
+          minItems: 10
+          maxItems: 10
+          items:
+            type: string
+            example: ABCD-EFGH-JKLM-NPQR
+    Health:
+      type: object
+      required: [status, db]
+      properties:
+        status:
+          type: string
+          enum: [ok, error]
+        db:
+          type: string
+          enum: [up, down]
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - VALIDATION_ERROR
+            - INVALID_JSON
+            - NOT_FOUND
+            - UNAUTHORIZED
+            - INVALID_CREDENTIALS
+            - VERIFICATION_REQUIRED
+            - ACCOUNT_LOCKED
+            - RATE_LIMITED
+            - INVALID_TOKEN
+            - TOKEN_EXPIRED
+            - TWO_FACTOR_REQUIRED
+            - TWO_FACTOR_ALREADY_ENABLED
+            - TWO_FACTOR_NOT_ENROLLED
+            - TWO_FACTOR_NOT_ENABLED
+            - INVALID_2FA_CODE
+            - CHALLENGE_EXPIRED
+            - WEAK_PASSWORD
+            - EMAIL_ALREADY_VERIFIED
+            - CONFLICT
+            - PAYLOAD_TOO_LARGE
+            - INTERNAL_ERROR
+        message:
+          type: string
+        details: {}
