@@ -1,6 +1,8 @@
 node_modules/
 dist/
 coverage/
+.claude
+CLAUDE.md
 *.log
 
 .env

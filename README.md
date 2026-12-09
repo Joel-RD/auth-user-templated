@@ -85,6 +85,26 @@ proceso termina con un mensaje claro.
 En producción `MAIL_TRANSPORT=console` está prohibido y `SMTP_HOST` /
 `SMTP_FROM` son obligatorios.
 
+### Email local con MailDev
+
+`npm run mail` levanta [MailDev](https://github.com/maildev/maildev) (incluido
+como `devDependency`): SMTP en `127.0.0.1:1025` y buzón web en
+`http://localhost:1080`.
+
+```bash
+npm run mail   # terminal 1: SMTP 1025 + UI 1080
+npm run dev    # terminal 2
+```
+
+Para usarlo, en `.env` pon `MAIL_TRANSPORT=smtp`, `SMTP_HOST=127.0.0.1`,
+`SMTP_PORT=1025`, `SMTP_SECURE=false` y deja `SMTP_USER` / `SMTP_PASS` vacíos
+(MailDev no pide auth ni TLS). Reinicia `npm run dev` tras cambiar `.env`,
+porque se lee al arrancar.
+
+El correo de verificación o reset aparece en el buzón web. Como esta API no
+sirve páginas, el enlace del email no abre nada: copia el `token` desde
+MailDev y envíalo a `POST /auth/verify-email` o `POST /auth/password/reset`.
+
 ## API
 
 | Método | Ruta | Respuesta |
