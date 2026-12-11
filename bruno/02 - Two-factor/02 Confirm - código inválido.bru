@@ -1,0 +1,29 @@
+meta {
+  name: 02 Confirm - código inválido
+  type: http
+  seq: 2
+  tags: [negative, 2fa]
+}
+
+post {
+  url: {{baseUrl}}/auth/2fa/confirm
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "code": "000000"
+  }
+}
+
+tests {
+  test("rechaza un código TOTP inválido", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_2FA_CODE");
+  });
+}

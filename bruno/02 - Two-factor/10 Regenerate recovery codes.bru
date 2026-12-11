@@ -1,0 +1,34 @@
+meta {
+  name: 10 Regenerate recovery codes
+  type: http
+  seq: 10
+  tags: [happy, 2fa]
+}
+
+post {
+  url: {{baseUrl}}/auth/2fa/recovery-codes/regenerate
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "password": "{{password}}"
+  }
+}
+
+tests {
+  if (Array.isArray(res.body && res.body.recoveryCodes) && res.body.recoveryCodes.length > 0) {
+    bru.setVar("recoveryCodes", res.body.recoveryCodes);
+    bru.setVar("recoveryCode", res.body.recoveryCodes[0]);
+  }
+
+  test("se generan 10 códigos nuevos", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.recoveryCodes).to.be.an("array").with.lengthOf(10);
+  });
+}

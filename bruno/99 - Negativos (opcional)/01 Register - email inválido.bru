@@ -1,0 +1,27 @@
+meta {
+  name: 01 Register - email inválido
+  type: http
+  seq: 1
+  tags: [negative, validation]
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "no-es-un-email",
+    "password": "{{password}}"
+  }
+}
+
+tests {
+  test("validación de email", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.body.code).to.equal("VALIDATION_ERROR");
+    expect(res.body.details.some((issue) => issue.path === "email")).to.equal(true);
+  });
+}

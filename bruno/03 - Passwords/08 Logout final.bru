@@ -1,0 +1,18 @@
+meta {
+  name: 08 Logout final
+  type: http
+  seq: 8
+  tags: [happy, passwords, cookies]
+}
+
+post {
+  url: {{baseUrl}}/auth/logout
+  body: none
+  auth: none
+}
+
+tests {
+  test("logout final", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

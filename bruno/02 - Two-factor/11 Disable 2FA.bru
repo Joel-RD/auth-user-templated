@@ -1,0 +1,29 @@
+meta {
+  name: 11 Disable 2FA
+  type: http
+  seq: 11
+  tags: [happy, 2fa]
+}
+
+post {
+  url: {{baseUrl}}/auth/2fa/disable
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "password": "{{password}}",
+    "code": "{{recoveryCode}}"
+  }
+}
+
+tests {
+  test("2FA desactivado con password y código de respaldo", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

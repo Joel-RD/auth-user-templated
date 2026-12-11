@@ -1,0 +1,48 @@
+meta {
+  name: 04 Mailbox - token de reset
+  type: http
+  seq: 4
+  tags: [happy, passwords, maildev]
+}
+
+get {
+  url: {{mailboxUrl}}/api/email?sort=desc&limit=50
+  body: none
+  auth: none
+}
+
+tests {
+  const target = String(bru.getVar("email") || bru.getEnvVar("email") || "").toLowerCase();
+  const list = Array.isArray(res.body)
+    ? res.body
+    : Array.isArray(res.body && res.body.items)
+      ? res.body.items
+      : [];
+
+  const recipients = (mail) =>
+    (mail.to || [])
+      .map((entry) => (typeof entry === "string" ? entry : entry.address || ""))
+      .join(",")
+      .toLowerCase();
+
+  const mine = list.filter((mail) => recipients(mail).includes(target));
+  const mail = mine.find((entry) => /reset your password/i.test(entry.subject || "")) || mine[0];
+  const text = `${mail && mail.text ? mail.text : ""}\n${mail && mail.html ? mail.html : ""}`;
+  const match =
+    text.match(/Reset token:\s*([A-Za-z0-9_-]{16,})/) ||
+    text.match(/[?&]token=([^&"\s<>]+)/);
+  const token = match ? decodeURIComponent(match[1]) : "";
+
+  if (token) {
+    bru.setVar("resetToken", token);
+    console.log(`Token de reset capturado (${token.length} caracteres)`);
+  }
+
+  test("correo de reset encontrado para el usuario actual", function () {
+    expect(
+      token,
+      `No se encontró un correo de reset para ${target || "(email vacío)"}. ¿Está MailDev levantado en ${bru.getEnvVar("mailboxUrl")}?`
+    ).to.be.a("string");
+    expect(token).to.have.length.greaterThan(15);
+  });
+}

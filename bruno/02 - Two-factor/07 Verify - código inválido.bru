@@ -1,0 +1,26 @@
+meta {
+  name: 07 Verify - código inválido
+  type: http
+  seq: 7
+  tags: [negative, 2fa]
+}
+
+post {
+  url: {{baseUrl}}/auth/2fa/verify
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "challengeToken": "{{challengeToken}}",
+    "code": "000000"
+  }
+}
+
+tests {
+  test("rechaza un código inválido sin consumir el challenge", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_2FA_CODE");
+  });
+}

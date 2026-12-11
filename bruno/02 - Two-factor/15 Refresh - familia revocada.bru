@@ -1,0 +1,34 @@
+meta {
+  name: 15 Refresh - token vigente tras la revocación de la familia
+  type: http
+  seq: 15
+  tags: [negative, cookies, security, stateful]
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: none
+}
+
+docs {
+  Tras detectar el reuso en el paso 14, incluso el token más reciente de la
+  familia queda revocado. Este request demuestra el "burn the family".
+}
+
+script:pre-request {
+  const cookieName = bru.getEnvVar("refreshCookieName") || "refresh_token";
+  const rotated = bru.getVar("refreshTokenNew") || bru.getEnvVar("refreshTokenNew");
+
+  if (!rotated) throw new Error("Falta refreshTokenNew: ejecuta primero '13 Refresh - rota el token'.");
+
+  await bru.cookies.upsert({ key: cookieName, value: rotated, path: "/auth" });
+  console.log(`Cookie ${cookieName} reemplazada por el token rotado vigente`);
+}
+
+tests {
+  test("toda la familia quedó revocada", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_TOKEN");
+  });
+}

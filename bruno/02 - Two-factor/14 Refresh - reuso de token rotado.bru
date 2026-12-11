@@ -1,0 +1,35 @@
+meta {
+  name: 14 Refresh - reuso de un token ya rotado
+  type: http
+  seq: 14
+  tags: [negative, cookies, security, stateful]
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: none
+}
+
+docs {
+  Se reemplaza la cookie del jar por el token que ya fue rotado en el paso 13.
+  La API debe responder 401 y revocar toda la familia de refresh tokens
+  (detección de reuso / posible robo).
+}
+
+script:pre-request {
+  const cookieName = bru.getEnvVar("refreshCookieName") || "refresh_token";
+  const stale = bru.getVar("refreshTokenOld") || bru.getEnvVar("refreshTokenOld");
+
+  if (!stale) throw new Error("Falta refreshTokenOld: ejecuta primero '12 Login'.");
+
+  await bru.cookies.upsert({ key: cookieName, value: stale, path: "/auth" });
+  console.log(`Cookie ${cookieName} reemplazada por el token ya rotado`);
+}
+
+tests {
+  test("el reuso de un refresh token se rechaza", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_TOKEN");
+  });
+}

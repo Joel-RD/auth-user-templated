@@ -1,0 +1,23 @@
+meta {
+  name: 08 Me - token malformado
+  type: http
+  seq: 8
+  tags: [negative, auth]
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: not-a-valid-jwt
+}
+
+tests {
+  test("token malformado rechazado", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_TOKEN");
+  });
+}

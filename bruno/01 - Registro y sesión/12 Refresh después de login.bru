@@ -1,0 +1,23 @@
+meta {
+  name: 12 Refresh después de login
+  type: http
+  seq: 12
+  tags: [happy, auth, cookies]
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: none
+}
+
+tests {
+  if (res.body && res.body.accessToken) {
+    bru.setVar("accessToken", res.body.accessToken);
+  }
+
+  test("refresh correcto", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.accessToken).to.be.a("string");
+  });
+}

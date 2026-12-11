@@ -1,0 +1,24 @@
+meta {
+  name: 09 Me - con 2FA activo
+  type: http
+  seq: 9
+  tags: [happy, 2fa]
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("sesión válida con 2FA activo", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.user.twoFactorEnabled).to.equal(true);
+    expect(res.body.user.email).to.equal(bru.getVar("email"));
+  });
+}

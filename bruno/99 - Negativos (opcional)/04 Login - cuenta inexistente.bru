@@ -1,0 +1,27 @@
+meta {
+  name: 04 Login - cuenta inexistente
+  type: http
+  seq: 4
+  tags: [negative, enumeration]
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "missing-user@example.com",
+    "password": "Whatever-Password-123"
+  }
+}
+
+tests {
+  test("credenciales genéricas para cuenta inexistente", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_CREDENTIALS");
+    expect(res.body.message).to.equal("Invalid email or password");
+  });
+}

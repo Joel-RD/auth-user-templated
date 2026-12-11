@@ -1,0 +1,29 @@
+meta {
+  name: 16 Me - el access token sigue vivo tras revocar refresh
+  type: http
+  seq: 16
+  tags: [happy, auth, security]
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  Revocar la familia de refresh no invalida los access tokens JWT ya emitidos
+  (duran ACCESS_TOKEN_TTL_SECONDS). Solo dejan de poder renovarse.
+}
+
+tests {
+  test("el access token sigue siendo válido hasta expirar", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.user.email).to.equal(bru.getVar("email"));
+    expect(res.body.user.twoFactorEnabled).to.equal(false);
+  });
+}

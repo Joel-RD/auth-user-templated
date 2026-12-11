@@ -1,0 +1,36 @@
+meta {
+  name: 03 Verify email
+  type: http
+  seq: 3
+  tags: [happy, auth]
+}
+
+post {
+  url: {{baseUrl}}/auth/verify-email
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "token": "{{verificationToken}}"
+  }
+}
+
+tests {
+  if (res.body && res.body.accessToken) {
+    bru.setVar("accessToken", res.body.accessToken);
+  }
+
+  test("email verificado y sesión iniciada", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.accessToken).to.be.a("string");
+    expect(res.body.user.email).to.equal(bru.getVar("email"));
+    expect(res.body.user.emailVerifiedAt).to.be.a("string");
+  });
+
+  test("se entrega cookie de refresh", function () {
+    const header = String(res.getHeader("set-cookie") || "");
+    expect(header).to.include("refresh_token=");
+  });
+}

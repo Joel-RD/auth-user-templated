@@ -1,0 +1,23 @@
+meta {
+  name: 06 Me - challengeToken no sirve como access token
+  type: http
+  seq: 6
+  tags: [negative, 2fa]
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{challengeToken}}
+}
+
+tests {
+  test("el challenge de 2FA no autentica rutas protegidas", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_TOKEN");
+  });
+}

@@ -1,0 +1,26 @@
+meta {
+  name: 16 Login lockout 2/5
+  type: http
+  seq: 16
+  tags: [negative, lockout, stateful]
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{lockoutEmail}}",
+    "password": "Wrong-Password-000"
+  }
+}
+
+tests {
+  test("intento fallido 2", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_CREDENTIALS");
+  });
+}

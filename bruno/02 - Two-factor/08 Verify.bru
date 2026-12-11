@@ -1,0 +1,76 @@
+meta {
+  name: 08 Verify
+  type: http
+  seq: 8
+  tags: [happy, 2fa]
+}
+
+post {
+  url: {{baseUrl}}/auth/2fa/verify
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "challengeToken": "{{challengeToken}}",
+    "code": "calculado-en-pre-request"
+  }
+}
+
+script:pre-request {
+  const CryptoJS = require("crypto-js");
+
+  const secret = bru.getVar("twoFactorSecret") || bru.getEnvVar("twoFactorSecret");
+  const challengeToken = bru.getVar("challengeToken") || bru.getEnvVar("challengeToken");
+  if (!secret) throw new Error("Falta twoFactorSecret: ejecuta primero '01 Enroll'.");
+  if (!challengeToken) throw new Error("Falta challengeToken: ejecuta primero '05 Login - challenge 2FA'.");
+
+  function base32ToWordArray(input) {
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    const clean = input.trim().replace(/=+$/g, "").replace(/\s+/g, "").toUpperCase();
+    let bits = 0;
+    let value = 0;
+    const bytes = [];
+
+    for (const character of clean) {
+      const index = alphabet.indexOf(character);
+      if (index === -1) throw new Error(`Carácter Base32 inválido: ${character}`);
+      value = (value << 5) | index;
+      bits += 5;
+      if (bits >= 8) {
+        bytes.push((value >>> (bits - 8)) & 0xff);
+        bits -= 8;
+      }
+    }
+
+    return CryptoJS.enc.Hex.parse(bytes.map((byte) => byte.toString(16).padStart(2, "0")).join(""));
+  }
+
+  // +1 para no reutilizar el step que ya consumió '03 Confirm' (anti-replay).
+  const step = Math.floor(Date.now() / 1000 / 30) + 1;
+  const message = CryptoJS.enc.Hex.parse(step.toString(16).padStart(16, "0"));
+  const digest = CryptoJS.HmacSHA1(message, base32ToWordArray(secret)).toString(CryptoJS.enc.Hex);
+  const offset = parseInt(digest.slice(-1), 16);
+  const binary = parseInt(digest.slice(offset * 2, offset * 2 + 8), 16) & 0x7fffffff;
+  const code = String(binary % 1000000).padStart(6, "0");
+
+  req.setBody({ challengeToken, code });
+  console.log(`TOTP calculado para verify (step ${step})`);
+}
+
+tests {
+  if (res.body && res.body.accessToken) {
+    bru.setVar("accessToken", res.body.accessToken);
+  }
+
+  test("challenge válido y sesión iniciada", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.accessToken).to.be.a("string");
+    expect(res.body.user.twoFactorEnabled).to.equal(true);
+  });
+
+  test("se entrega cookie de refresh", function () {
+    expect(String(res.getHeader("set-cookie") || "")).to.include("refresh_token=");
+  });
+}

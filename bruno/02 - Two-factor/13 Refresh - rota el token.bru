@@ -1,0 +1,35 @@
+meta {
+  name: 13 Refresh - rota el token
+  type: http
+  seq: 13
+  tags: [happy, 2fa, cookies]
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: none
+}
+
+tests {
+  const cookieName = bru.getEnvVar("refreshCookieName") || "refresh_token";
+  const header = String(res.getHeader("set-cookie") || "");
+  const match = header.match(new RegExp(`${cookieName}=([^;,\\s]+)`));
+  const rotated = match ? decodeURIComponent(match[1]) : "";
+  const old = bru.getVar("refreshTokenOld") || bru.getEnvVar("refreshTokenOld");
+
+  if (rotated) {
+    bru.setVar("refreshTokenNew", rotated);
+  }
+
+  test("el refresh rota la cookie", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(rotated).to.be.a("string");
+    expect(rotated).to.have.length.greaterThan(20);
+    expect(rotated).to.not.equal(old);
+  });
+
+  test("se entrega un access token nuevo", function () {
+    expect(res.body.accessToken).to.be.a("string");
+  });
+}

@@ -1,0 +1,23 @@
+meta {
+  name: 09 Logout
+  type: http
+  seq: 9
+  tags: [happy, auth, cookies]
+}
+
+post {
+  url: {{baseUrl}}/auth/logout
+  body: none
+  auth: none
+}
+
+tests {
+  test("logout sin contenido", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+
+  test("cookie de refresh eliminada", function () {
+    const header = String(res.getHeader("set-cookie") || "");
+    expect(header).to.include("refresh_token=");
+  });
+}

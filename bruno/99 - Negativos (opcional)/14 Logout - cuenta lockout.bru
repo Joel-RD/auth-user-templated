@@ -1,0 +1,18 @@
+meta {
+  name: 14 Logout - cuenta lockout
+  type: http
+  seq: 14
+  tags: [negative, lockout, cookies]
+}
+
+post {
+  url: {{baseUrl}}/auth/logout
+  body: none
+  auth: none
+}
+
+tests {
+  test("sesión de lockout cerrada", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

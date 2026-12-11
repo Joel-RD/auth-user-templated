@@ -1,0 +1,19 @@
+meta {
+  name: 07 Me - sin token
+  type: http
+  seq: 7
+  tags: [negative, auth]
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("ruta protegida sin Authorization", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("UNAUTHORIZED");
+  });
+}

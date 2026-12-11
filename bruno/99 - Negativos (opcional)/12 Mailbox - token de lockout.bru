@@ -1,0 +1,45 @@
+meta {
+  name: 12 Mailbox - token de lockout
+  type: http
+  seq: 12
+  tags: [negative, lockout, maildev]
+}
+
+get {
+  url: {{mailboxUrl}}/api/email?sort=desc&limit=50
+  body: none
+  auth: none
+}
+
+tests {
+  const target = String(bru.getVar("lockoutEmail") || bru.getEnvVar("lockoutEmail") || "").toLowerCase();
+  const list = Array.isArray(res.body)
+    ? res.body
+    : Array.isArray(res.body && res.body.items)
+      ? res.body.items
+      : [];
+
+  const recipients = (mail) =>
+    (mail.to || [])
+      .map((entry) => (typeof entry === "string" ? entry : entry.address || ""))
+      .join(",")
+      .toLowerCase();
+
+  const mine = list.filter((mail) => recipients(mail).includes(target));
+  const mail = mine.find((entry) => /verify your email/i.test(entry.subject || "")) || mine[0];
+  const text = `${mail && mail.text ? mail.text : ""}\n${mail && mail.html ? mail.html : ""}`;
+  const match =
+    text.match(/Verification token:\s*([A-Za-z0-9_-]{16,})/) ||
+    text.match(/[?&]token=([^&"\s<>]+)/);
+  const token = match ? decodeURIComponent(match[1]) : "";
+
+  if (token) {
+    bru.setVar("lockoutVerificationToken", token);
+    console.log(`Token de lockout capturado (${token.length} caracteres)`);
+  }
+
+  test("correo de verificación de la cuenta lockout", function () {
+    expect(token).to.be.a("string");
+    expect(token).to.have.length.greaterThan(15);
+  });
+}

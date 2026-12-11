@@ -1,0 +1,24 @@
+meta {
+  name: 04 Me
+  type: http
+  seq: 4
+  tags: [happy, auth]
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("usuario autenticado", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.user.email).to.equal(bru.getVar("email"));
+    expect(res.body.user.twoFactorEnabled).to.equal(false);
+  });
+}

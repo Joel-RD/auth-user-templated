@@ -1,0 +1,27 @@
+meta {
+  name: 05 Resend verification
+  type: http
+  seq: 5
+  tags: [happy, auth]
+}
+
+post {
+  url: {{baseUrl}}/auth/resend-verification
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{email}}"
+  }
+}
+
+tests {
+  test("respuesta genérica aunque ya esté verificado", function () {
+    expect(res.getStatus()).to.equal(202);
+    expect(res.body.message).to.equal(
+      "If the account exists and needs verification, a new message will be sent."
+    );
+  });
+}

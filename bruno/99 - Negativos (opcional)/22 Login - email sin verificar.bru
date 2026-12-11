@@ -1,0 +1,31 @@
+meta {
+  name: 22 Login - email sin verificar
+  type: http
+  seq: 22
+  tags: [negative, verification, stateful]
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{unverifiedEmail}}",
+    "password": "{{lockoutPassword}}"
+  }
+}
+
+tests {
+  test("no se permite login sin verificar el email", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.body.code).to.equal("VERIFICATION_REQUIRED");
+  });
+
+  test("no se entrega sesión", function () {
+    expect(res.body).to.not.have.property("accessToken");
+    expect(String(res.getHeader("set-cookie") || "")).to.not.include("refresh_token=");
+  });
+}

@@ -1,0 +1,19 @@
+meta {
+  name: 09 Refresh - sin cookie
+  type: http
+  seq: 9
+  tags: [negative, cookies]
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: none
+}
+
+tests {
+  test("refresh sin cookie rechazado", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.body.code).to.equal("INVALID_TOKEN");
+  });
+}

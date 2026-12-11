@@ -1,0 +1,46 @@
+meta {
+  name: 01 Register
+  type: http
+  seq: 1
+  tags: [happy, auth]
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{email}}",
+    "password": "{{password}}"
+  }
+}
+
+script:pre-request {
+  // Cada corrida usa un correo nuevo para que el flujo sea repetible.
+  const stamp = Date.now().toString(36);
+  const random = Math.random().toString(36).slice(2, 8);
+  const email = `bruno.${stamp}.${random}@example.com`;
+
+  bru.setVar("email", email);
+  bru.setVar("verificationToken", "");
+  bru.setVar("resetToken", "");
+  bru.setVar("accessToken", "");
+
+  console.log(`Correo de prueba de esta corrida: ${email}`);
+}
+
+tests {
+  test("registro aceptado con respuesta genérica", function () {
+    expect(res.getStatus()).to.equal(202);
+    expect(res.body.message).to.equal(
+      "If the account can be created, a verification message will be sent."
+    );
+  });
+
+  test("el registro no inicia sesión", function () {
+    expect(res.body).to.not.have.property("accessToken");
+  });
+}

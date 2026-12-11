@@ -1,0 +1,23 @@
+meta {
+  name: 07 Me - después de refresh
+  type: http
+  seq: 7
+  tags: [happy, auth]
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("el token renovado sirve", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.user.email).to.equal(bru.getVar("email"));
+  });
+}

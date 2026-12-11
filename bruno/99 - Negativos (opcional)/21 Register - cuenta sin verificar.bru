@@ -1,0 +1,34 @@
+meta {
+  name: 21 Register - cuenta sin verificar
+  type: http
+  seq: 21
+  tags: [negative, verification, stateful]
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{unverifiedEmail}}",
+    "password": "{{lockoutPassword}}"
+  }
+}
+
+script:pre-request {
+  const stamp = Date.now().toString(36);
+  const random = Math.random().toString(36).slice(2, 8);
+  const email = `unverified.${stamp}.${random}@example.com`;
+
+  bru.setVar("unverifiedEmail", email);
+  console.log(`Correo sin verificar: ${email}`);
+}
+
+tests {
+  test("cuenta registrada pero pendiente de verificación", function () {
+    expect(res.getStatus()).to.equal(202);
+  });
+}

@@ -1,0 +1,28 @@
+meta {
+  name: 06 Refresh
+  type: http
+  seq: 6
+  tags: [happy, auth, cookies]
+}
+
+post {
+  url: {{baseUrl}}/auth/refresh
+  body: none
+  auth: none
+}
+
+tests {
+  if (res.body && res.body.accessToken) {
+    bru.setVar("accessToken", res.body.accessToken);
+  }
+
+  test("access token renovado", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.accessToken).to.be.a("string");
+  });
+
+  test("cookie de refresh rotada", function () {
+    const header = String(res.getHeader("set-cookie") || "");
+    expect(header).to.include("refresh_token=");
+  });
+}

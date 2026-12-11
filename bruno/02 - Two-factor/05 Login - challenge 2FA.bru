@@ -1,0 +1,36 @@
+meta {
+  name: 05 Login - challenge 2FA
+  type: http
+  seq: 5
+  tags: [happy, 2fa]
+}
+
+post {
+  url: {{baseUrl}}/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{email}}",
+    "password": "{{password}}"
+  }
+}
+
+tests {
+  if (res.body && res.body.challengeToken) {
+    bru.setVar("challengeToken", res.body.challengeToken);
+  }
+
+  test("el login exige el segundo factor", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.body.requires2fa).to.equal(true);
+    expect(res.body.challengeToken).to.be.a("string");
+  });
+
+  test("no se entrega access token ni cookie todavía", function () {
+    expect(res.body).to.not.have.property("accessToken");
+    expect(String(res.getHeader("set-cookie") || "")).to.not.include("refresh_token=");
+  });
+}

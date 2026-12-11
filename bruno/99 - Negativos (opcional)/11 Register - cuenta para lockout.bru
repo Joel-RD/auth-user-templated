@@ -1,0 +1,38 @@
+meta {
+  name: 11 Register - cuenta para lockout
+  type: http
+  seq: 11
+  tags: [negative, lockout, stateful]
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{lockoutEmail}}",
+    "password": "{{lockoutPassword}}"
+  }
+}
+
+script:pre-request {
+  const stamp = Date.now().toString(36);
+  const random = Math.random().toString(36).slice(2, 8);
+  const email = `lockout.${stamp}.${random}@example.com`;
+
+  bru.setVar("lockoutEmail", email);
+  bru.setVar("lockoutVerificationToken", "");
+  console.log(`Correo de la cuenta de lockout: ${email}`);
+}
+
+tests {
+  test("cuenta de lockout creada", function () {
+    expect(res.getStatus()).to.equal(202);
+    expect(res.body.message).to.equal(
+      "If the account can be created, a verification message will be sent."
+    );
+  });
+}
