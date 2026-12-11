@@ -15,6 +15,7 @@ accesible por `DATABASE_URL`.
 - Argon2id (`@node-rs/argon2`)
 - JWT firmado con `jose` + refresh tokens opacos hasheados
 - Vitest + Supertest
+- Bruno (colección HTTP manual en `bruno/`, sin dependencia en `package.json`)
 
 ## Puesta en marcha
 
@@ -182,6 +183,7 @@ Códigos principales: `VALIDATION_ERROR`, `INVALID_CREDENTIALS`,
 | `npm run migrate:dev` | Crea migraciones en desarrollo. |
 | `npm run db:push` | Sincroniza el esquema sin migración. |
 | `npm run seed` | Crea/actualiza el usuario de ejemplo. |
+| `npm run mail` | MailDev local: SMTP en `1025` y buzón web en `1080`. |
 | `npm test` | Migra la DB de test y ejecuta Vitest. |
 | `npm run test:watch` | Vitest en modo watch. |
 
@@ -197,9 +199,31 @@ test trunca las tablas. Hay unitarios de password, cripto, TOTP, tokens y Zod, e
 integración de registro, verificación, login, lockout, rate limit, rotación y
 reuso de refresh, 2FA (incluido anti-replay y códigos de respaldo) y passwords.
 
+`npm test` valida la lógica con Supertest; para ejercitar la API real por HTTP
+está la colección de [Bruno](#pruebas-manuales-con-bruno).
+
+## Pruebas manuales con Bruno
+
+La carpeta [`bruno/`](bruno/README.md) contiene una colección HTTP que recorre el
+flujo completo (registro, verificación, sesiones, contraseñas y 2FA) más casos
+negativos. Complementa a Vitest: sirve para validar la API real contra PostgreSQL
+y MailDev.
+
+Requisitos: `npm run migrate`, `npm run seed`, `npm run mail` y `npm run dev`,
+con `MAIL_TRANSPORT=smtp` y `COOKIE_SECURE=false` en `.env`.
+
+- **App de Bruno**: abrir `bruno/`, seleccionar el entorno `Local` y ejecutar la
+  colección con el Collection Runner (o request por request en orden).
+- **CLI**: `cd bruno && npx @usebruno/cli@latest run --env Local`.
+
+La colección genera un email único por corrida y extrae los tokens desde
+MailDev, así que puede repetirse sin limpiar la base. Variables, orden de
+ejecución y límites están documentados en [`bruno/README.md`](bruno/README.md).
+
 ## Estructura
 
 ```
+bruno/             # colección HTTP (Bruno) y su README
 src/
 ├─ server.ts / app.ts
 ├─ config/env.ts

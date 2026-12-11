@@ -4,6 +4,7 @@ coverage/
 .claude
 CLAUDE.md
 *.log
+cookies.txt
 
 .env
 .env.*

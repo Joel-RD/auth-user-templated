@@ -177,6 +177,9 @@ Para tests:
 3. Trunca las tablas entre tests (ver `tests/helpers/db.ts`).
 4. Copia `tests/unit` y `tests/integration` como punto de partida; los tests
    asumen `NODE_ENV=test` y `MAIL_TRANSPORT=console`.
+5. Opcional: copia `bruno/` y ajusta `baseUrl` y `mailboxUrl` en
+   `bruno/environments/Local.bru` para recorrer los mismos flujos contra la API
+   integrada. Necesita MailDev (`npm run mail`) y `REQUIRE_EMAIL_VERIFICATION=true`.
 
 ## 9. Checklist de integración
 
@@ -188,4 +191,5 @@ Para tests:
       envía la cookie de refresh.
 - [ ] `COOKIE_SECURE=true` en producción (o `NODE_ENV=production`).
 - [ ] `errorHandler` montado al final.
+- [ ] Colección Bruno ejecutada contra la API integrada (flujos y negativos).
 - [ ] Tests de rotación/reuso de refresh y anti-replay de TOTP en verde.

@@ -1,5 +1,13 @@
 ```
 auth-user/
+├─ bruno/                       # colección HTTP (Bruno) para pruebas manuales
+│  ├─ README.md                 # requisitos, orden de ejecución y variables
+│  ├─ environments/Local.bru    # baseUrl, mailboxUrl y credenciales de demo
+│  ├─ 00 - Health/              # GET /health
+│  ├─ 01 - Registro y sesión/   # register → verify → refresh → login → logout
+│  ├─ 02 - Two-factor/          # enroll, confirm, verify, disable y rotación
+│  ├─ 03 - Passwords/           # change, forgot y reset
+│  └─ 99 - Negativos (opcional)/ # validaciones, 401/403/423/429
 ├─ src/
 │  ├─ server.ts                 # bootstrap HTTP
 │  ├─ app.ts                    # express app, middlewares globales, montaje de routers
@@ -41,3 +49,5 @@ auth-user/
 ├─ package.json
 └─ README.md
 ```
+
+
